@@ -1,0 +1,58 @@
+{
+  "folders": [
+    {
+      "name": "Q-AI Backend",
+      "path": "qai-backend"
+    },
+    {
+      "name": "Q-AI Frontend",
+      "path": "qai-frontend"
+    }
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+    "files.exclude": {
+      "node_modules": true,
+      ".git": true,
+      "dist": true
+    },
+    "search.exclude": {
+      "node_modules": true,
+      "dist": true
+    },
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    },
+    "[javascript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[javascriptreact]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "esbenp.prettier-vscode",
+      "dbaeumer.vscode-eslint",
+      "ms-azuretools.vscode-docker",
+      "bradlc.vscode-tailwindcss",
+      "humao.rest-client"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Q-AI Backend",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder:Q-AI Backend}/src/index.js",
+        "envFile": "${workspaceFolder:Q-AI Backend}/.env",
+        "console": "integratedTerminal",
+        "runtimeArgs": ["--watch"]
+      }
+    ]
+  }
+}

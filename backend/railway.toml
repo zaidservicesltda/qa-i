@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Railway Deployment Configuration
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# SECURITY NOTES:
+# - Environment variables are set in Railway dashboard (encrypted at rest)
+# - HTTPS is automatic on Railway (TLS termination at edge)
+# - Health check ensures container is ready before receiving traffic
+
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "node src/index.js"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 10
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
+
+# SECURITY: Only Railway's edge proxy connects to the container
+# No direct public access to the container port
+numReplicas = 1

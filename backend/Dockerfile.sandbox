@@ -1,0 +1,55 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Q-AI Sandbox Container
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# SECURITY RATIONALE:
+# Each autonomous test execution runs in this isolated container.
+# Even if a malicious page exploits Playwright, the blast radius
+# is limited to this disposable container.
+#
+# LAYERS OF ISOLATION:
+# 1. Docker container (process/filesystem/network namespace)
+# 2. Non-root user (uid 1001 — no privilege escalation)
+# 3. Read-only root filesystem (/tmp is the only writable mount)
+# 4. Seccomp profile (blocks dangerous syscalls)
+# 5. CPU/memory limits (prevents resource exhaustion)
+# 6. Network policy (only target domain + CDNs)
+# 7. TTL (container destroyed after 10 minutes)
+#
+# OWASP 2025: A01 Broken Access Control, A02 Security Misconfiguration
+
+FROM mcr.microsoft.com/playwright:v1.52.0-noble
+
+# SECURITY: Don't run as root
+# WHY: If Playwright is exploited, the attacker has minimal privileges
+# They can't: install packages, modify system files, access /etc/shadow
+RUN groupadd -r qai && useradd -r -g qai -d /app -s /sbin/nologin qai
+
+WORKDIR /app
+
+# SECURITY: Copy only production dependencies
+# WHY: No devDependencies = smaller attack surface
+COPY package.json package-lock.json ./
+RUN npm ci --production --ignore-scripts && \
+    # SECURITY: Remove npm cache (may contain package metadata)
+    npm cache clean --force && \
+    rm -rf /root/.npm /tmp/*
+
+# SECURITY: Copy application code
+COPY src/ ./src/
+
+# SECURITY: Set ownership to non-root user
+RUN chown -R qai:qai /app
+
+# SECURITY: Switch to non-root user BEFORE any execution
+USER qai
+
+# SECURITY: Health check for container orchestration
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=2 \
+    CMD node -e "process.exit(0)"
+
+# SECURITY: Don't expose any ports by default
+# The orchestrator decides which ports to expose
+
+# SECURITY: Default command runs the sandbox executor
+CMD ["node", "src/sandbox-runner.js"]

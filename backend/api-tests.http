@@ -1,0 +1,115 @@
+### Q-AI API — Test Endpoints
+### Use with REST Client extension (humao.rest-client)
+
+@baseUrl = http://localhost:3001/api
+
+### ═══ HEALTH ═══
+
+GET {{baseUrl}}/health
+
+### ═══ LIST PROVIDERS ═══
+
+GET {{baseUrl}}/chat/providers
+
+### ═══ CHAT — Single Mode (Claude) ═══
+
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "mode": "single",
+  "providers": ["claude"],
+  "messages": [
+    { "role": "user", "content": "Analise o risco de race condition num retry com exponential backoff sem mutex" }
+  ]
+}
+
+### ═══ CHAT — Arena Mode (Claude vs GPT) ═══
+
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "mode": "arena",
+  "providers": ["claude", "gpt"],
+  "messages": [
+    { "role": "user", "content": "Qual a melhor estratégia de retry para pagamentos?" }
+  ]
+}
+
+### ═══ CHAT — Consensus Mode (All) ═══
+
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{
+  "mode": "consensus",
+  "providers": ["claude", "gpt", "gemini", "grok", "deepseek", "llama"],
+  "messages": [
+    { "role": "user", "content": "Como prevenir XSS em aplicações React?" }
+  ]
+}
+
+### ═══ PARSE DOCUMENTATION ═══
+
+POST {{baseUrl}}/doc/parse
+Content-Type: application/json
+
+{
+  "content": "## Fluxo de Login\n1. Usuário acessa /login\n2. Preenche email e senha\n3. Clica em Entrar\n4. Sistema valida credenciais\n5. Redireciona para /dashboard\n\n## Fluxo de Cadastro\n1. Clica em Criar Conta\n2. Preenche nome, email, senha\n3. Confirma email\n4. Acessa dashboard",
+  "targetUrl": "https://app.exemplo.com",
+  "mode": "guided"
+}
+
+### ═══ DETECT LOGIN FIELDS ═══
+
+POST {{baseUrl}}/doc/detect-login
+Content-Type: application/json
+
+{
+  "targetUrl": "https://app.exemplo.com/login"
+}
+
+### ═══ STORE CREDENTIALS ═══
+
+POST {{baseUrl}}/exec/credentials
+Content-Type: application/json
+
+{
+  "credentials": {
+    "email": "teste@exemplo.com",
+    "password": "senha123"
+  }
+}
+
+### ═══ GENERATE TESTS FROM PR ═══
+
+POST {{baseUrl}}/pr/generate-tests
+Content-Type: application/json
+
+{
+  "prNumber": 142,
+  "title": "feat: add payment retry logic",
+  "branch": "feat/retry",
+  "author": "dev-marcos",
+  "diff": "+  async retryPayment(id, attempts = 3) {\n+    for (let i = 0; i < attempts; i++) {\n+      try {\n+        const result = await this.api.process(id);\n+        if (result.status === 'approved') return result;\n+      } catch (err) {\n+        if (i === attempts - 1) throw err;\n+        await this.delay(Math.pow(2, i) * 1000);\n+      }\n+    }\n+  }"
+}
+
+### ═══ RUN TESTS ═══
+
+POST {{baseUrl}}/pr/run-tests
+Content-Type: application/json
+
+{
+  "prNumber": 142,
+  "title": "feat: add payment retry logic",
+  "diff": "+  async retryPayment(id, attempts = 3) { ... }",
+  "tests": [
+    { "id": 1, "type": "Regressão", "name": "Fluxo principal", "priority": "critical", "description": "Verificar que não quebrou" },
+    { "id": 2, "type": "Segurança", "name": "Injeção no transactionId", "priority": "high", "description": "Testar SQL injection via ID" }
+  ]
+}
+
+### ═══ CLEAR CREDENTIALS ═══
+
+POST {{baseUrl}}/exec/clear
