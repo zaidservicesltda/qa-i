@@ -33,10 +33,10 @@ import { registerRoutes } from './routes/index.js';
  */
 const REQUIRED_ENV = [
   'SESSION_SECRET',
-  'ANTHROPIC_API_KEY',
 ];
 
 const REQUIRED_IN_PROD = [
+  'ANTHROPIC_API_KEY',
   'GITHUB_WEBHOOK_SECRET',
   'ALLOWED_ORIGINS',
 ];

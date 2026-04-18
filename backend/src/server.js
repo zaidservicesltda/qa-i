@@ -22,6 +22,7 @@
  */
 
 import Fastify from 'fastify';
+import crypto from 'node:crypto';
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -40,8 +41,18 @@ export async function createServer() {
 
   // ── FASTIFY INSTANCE ──
   const app = Fastify({
-    // SECURITY: Use our PII-redacting logger
-    logger,
+    // SECURITY: Use structured logger with PII redaction
+    logger: {
+      level: isProd ? 'info' : 'debug',
+      transport: isProd ? undefined : {
+        target: 'pino-pretty',
+        options: { colorize: true, translateTime: 'SYS:standard', ignore: 'pid,hostname' },
+      },
+      redact: {
+        paths: ['password', 'senha', 'secret', 'token', 'authorization', 'cookie', 'apiKey', 'req.headers.authorization', 'req.headers.cookie'],
+        censor: '[REDACTED]',
+      },
+    },
 
     // SECURITY: Disable detailed error responses in production
     // Prevents stack trace leakage (OWASP A10)

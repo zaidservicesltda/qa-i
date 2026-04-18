@@ -27,7 +27,7 @@
  */
 
 import { chromium } from 'playwright';
-import { logger, logSecurityEvent } from './lib/logger.js';
+import { logger, logSecurityEvent } from './logger.js';
 
 // ─── CONSTANTS ───────────────────────────────────────────────────────────────
 const MAX_STEPS = parseInt(process.env.MAX_STEPS_PER_RUN || '30');

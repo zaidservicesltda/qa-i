@@ -23,6 +23,7 @@ import { docRoutes } from './doc.routes.js';
 import { execRoutes } from './exec.routes.js';
 import { prRoutes } from './pr.routes.js';
 import { chatRoutes } from './chat.routes.js';
+import { githubRoutes } from './github.routes.js';
 
 export async function registerRoutes(fastify) {
   // Health check (no auth required)
@@ -38,4 +39,5 @@ export async function registerRoutes(fastify) {
   await fastify.register(execRoutes, { prefix: '/exec' });
   await fastify.register(prRoutes, { prefix: '/pr' });
   await fastify.register(chatRoutes, { prefix: '/chat' });
+  await fastify.register(githubRoutes, { prefix: '/github' });
 }
